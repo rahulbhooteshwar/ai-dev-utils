@@ -1,0 +1,5 @@
+{
+  "roles": {
+    "implementer": { "agent": "pi", "model": "provider-a/small-model" }
+  }
+}

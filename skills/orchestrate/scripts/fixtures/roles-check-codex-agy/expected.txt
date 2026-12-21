@@ -1,0 +1,8 @@
+exit 0
+implementer: codex --model gpt-model -c model_reasoning_effort=medium -c service_tier=default: model not checked
+verifier: pi --model provider-a/small-model: model not checked
+reviewer: agy --model neon-model --effort medium: model not checked
+fact-checker: pi --model provider-a/small-model (from verifier): model not checked
+researcher: pi --model provider-a/small-model (from fact-checker): model not checked
+herdr: hc test, herdr-app test
+bindings: 0dfb8a0c

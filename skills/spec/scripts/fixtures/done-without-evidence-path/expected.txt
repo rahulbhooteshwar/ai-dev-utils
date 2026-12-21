@@ -1,0 +1,2 @@
+exit 1
+tasks.md:9: "1.1 Add the Export button" is Done but its Evidence names no `evidence/<task-id>.txt` path

@@ -1,0 +1,43 @@
+exit 0
+{
+  "role": "reviewer",
+  "candidates": [
+    {
+      "agent": "cursor",
+      "model": "gemini-4-neon-high",
+      "args": [
+        "--model",
+        "gemini-4-neon-high",
+        "--trust",
+        "--auto-review"
+      ],
+      "command": [
+        "cursor-agent",
+        "--model",
+        "gemini-4-neon-high",
+        "--trust",
+        "--auto-review"
+      ]
+    },
+    {
+      "agent": "cursor",
+      "model": "claude-sonnet-5-thinking-high",
+      "args": [
+        "--model",
+        "claude-sonnet-5-thinking-high",
+        "--trust",
+        "--auto-review"
+      ],
+      "command": [
+        "cursor-agent",
+        "--model",
+        "claude-sonnet-5-thinking-high",
+        "--trust",
+        "--auto-review"
+      ]
+    }
+  ],
+  "facts": [
+    "Read a blocked agent before assuming a hang."
+  ]
+}

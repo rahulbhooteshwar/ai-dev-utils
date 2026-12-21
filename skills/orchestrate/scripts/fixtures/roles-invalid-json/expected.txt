@@ -1,0 +1,2 @@
+exit 1
+{work}/config.json is not valid JSON

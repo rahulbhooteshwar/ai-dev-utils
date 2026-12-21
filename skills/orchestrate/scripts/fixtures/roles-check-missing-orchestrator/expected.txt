@@ -1,0 +1,7 @@
+exit 1
+implementer: pi --model provider-a/small-model
+verifier: cursor --model claude-haiku-5-5-thinking-high
+reviewer: list binding requires --orchestrator <model>
+fact-checker: cursor --model claude-haiku-5-5-thinking-high (from verifier)
+researcher: cursor --model claude-haiku-5-5-thinking-high (from fact-checker)
+herdr: hc test, herdr-app test

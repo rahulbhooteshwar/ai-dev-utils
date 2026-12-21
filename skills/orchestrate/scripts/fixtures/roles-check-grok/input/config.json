@@ -1,0 +1,26 @@
+{
+  "roles": {
+    "implementer": {
+      "agent": "pi",
+      "model": "provider-a/small-model"
+    },
+    "verifier": {
+      "agent": "grok",
+      "model": "small-model",
+      "effort": "high",
+      "flags": "--permission-mode auto"
+    },
+    "reviewer": [
+      {
+        "agent": "grok",
+        "model": "neon-model",
+        "effort": "medium",
+        "flags": "--permission-mode auto"
+      },
+      {
+        "agent": "grok",
+        "model": "missing-model"
+      }
+    ]
+  }
+}

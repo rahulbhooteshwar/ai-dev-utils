@@ -1,0 +1,24 @@
+exit 0
+{
+  "role": "reviewer",
+  "agent": "cursor",
+  "model": "gemini-4-neon-high",
+  "flags": "--trust --auto-review",
+  "from": null,
+  "args": [
+    "--model",
+    "gemini-4-neon-high",
+    "--trust",
+    "--auto-review"
+  ],
+  "command": [
+    "cursor-agent",
+    "--model",
+    "gemini-4-neon-high",
+    "--trust",
+    "--auto-review"
+  ],
+  "facts": [
+    "Read a blocked agent before assuming a hang."
+  ]
+}

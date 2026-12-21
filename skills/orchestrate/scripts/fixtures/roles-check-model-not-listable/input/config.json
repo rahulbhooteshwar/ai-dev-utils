@@ -1,0 +1,16 @@
+{
+  "roles": {
+    "implementer": {
+      "agent": "pi",
+      "model": "provider-a/small-model"
+    },
+    "verifier": {
+      "agent": "pi",
+      "model": "provider-a/small-model"
+    },
+    "reviewer": {
+      "agent": "cursor",
+      "model": "big-model"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+exit 1
+evidence/1.1.txt:10: line starts with a line number copied from a file viewer
+evidence/1.1.txt:11: line starts with a line number copied from a file viewer

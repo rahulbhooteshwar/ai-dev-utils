@@ -1,0 +1,2 @@
+exit 1
+notes.txt:6: possible secret

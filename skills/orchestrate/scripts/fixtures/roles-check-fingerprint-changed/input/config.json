@@ -1,0 +1,25 @@
+{
+  "roles": {
+    "implementer": {
+      "agent": "pi",
+      "model": "provider-a/small-model"
+    },
+    "verifier": {
+      "agent": "pi",
+      "model": "provider-a/small-model",
+      "effort": "high"
+    },
+    "reviewer": {
+      "agent": "cursor",
+      "model": "other-big-model",
+      "flags": "--trust"
+    }
+  },
+  "facts": [
+    "Read a blocked agent before assuming a hang."
+  ],
+  "preferences": [
+    "No attribution lines in commits.",
+    "Never push without asking."
+  ]
+}

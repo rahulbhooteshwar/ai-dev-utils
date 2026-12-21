@@ -1,0 +1,2 @@
+exit 1
+spec.md:12: R-2 has no Check

@@ -1,0 +1,20 @@
+{
+  "roles": {
+    "implementer": {
+      "agent": "pi",
+      "model": "provider-a/small-model"
+    },
+    "verifier": {
+      "agent": "pi",
+      "model": "provider-a/small-model",
+      "effort": "high"
+    },
+    "reviewer": {
+      "agent": "cursor",
+      "model": "big-model"
+    }
+  },
+  "facts": [
+    "Read a blocked agent before assuming a hang."
+  ]
+}

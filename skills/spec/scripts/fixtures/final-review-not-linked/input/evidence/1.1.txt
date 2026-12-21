@@ -1,0 +1,11 @@
+## Command
+npm test -- export
+
+## Expected
+2 passing
+
+## Before
+0 passing
+
+## After
+2 passing

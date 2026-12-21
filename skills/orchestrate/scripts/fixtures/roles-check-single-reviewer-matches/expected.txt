@@ -1,0 +1,7 @@
+exit 1
+implementer: pi --model provider-a/small-model
+verifier: cursor --model claude-opus-5-5-high
+reviewer: matches orchestrator claude-opus-5-5-medium
+fact-checker: cursor --model claude-opus-5-5-high (from verifier)
+researcher: cursor --model claude-opus-5-5-high (from fact-checker)
+herdr: hc test, herdr-app test

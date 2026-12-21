@@ -1,0 +1,4 @@
+exit 1
+spec.md:11: rg -c and --count print nothing and exit 1 when nothing matches, so "prints 0" never holds; expect "prints nothing and exits 1", or use "! <command> | rg -q <pattern>" (exits 0 when nothing matches)
+spec.md:28: rg -c and --count print nothing and exit 1 when nothing matches, so "prints 0" never holds; expect "prints nothing and exits 1", or use "! <command> | rg -q <pattern>" (exits 0 when nothing matches)
+spec.md:37: rg -c and --count print nothing and exit 1 when nothing matches, so "prints 0" never holds; expect "prints nothing and exits 1", or use "! <command> | rg -q <pattern>" (exits 0 when nothing matches)

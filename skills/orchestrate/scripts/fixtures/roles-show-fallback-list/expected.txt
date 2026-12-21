@@ -1,0 +1,17 @@
+exit 0
+{
+  "role": "researcher",
+  "agent": "cursor",
+  "model": "gemini-4-neon-high",
+  "from": "fact-checker",
+  "args": [
+    "--model",
+    "gemini-4-neon-high"
+  ],
+  "command": [
+    "cursor-agent",
+    "--model",
+    "gemini-4-neon-high"
+  ],
+  "facts": []
+}

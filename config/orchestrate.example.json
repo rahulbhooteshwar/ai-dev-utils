@@ -1,0 +1,31 @@
+{
+  "roles": {
+    "implementer": {
+      "agent": "cursor",
+      "model": "model-a",
+      "flags": "--trust --auto-review"
+    },
+    "verifier": {
+      "agent": "cursor",
+      "model": "model-b",
+      "flags": "--trust --auto-review"
+    },
+    "reviewer": [
+      {
+        "agent": "cursor",
+        "model": "model-c",
+        "flags": "--trust --auto-review"
+      },
+      {
+        "agent": "cursor",
+        "model": "model-b",
+        "flags": "--trust --auto-review"
+      }
+    ]
+  },
+  "orchestratorModels": [
+    "orchestrator-model"
+  ],
+  "facts": [],
+  "preferences": []
+}

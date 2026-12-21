@@ -1,0 +1,6 @@
+{ token: t.name } check:allow-secret
+probe output: token=(empty) check:allow-secret
+const value = token = ...;
+{ token: ... }
+const CLASS_TOKEN = /^prism-/; check:allow-secret
+password: hunter2024 check:allow-secret

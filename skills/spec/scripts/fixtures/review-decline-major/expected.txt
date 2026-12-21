@@ -1,0 +1,2 @@
+exit 1
+reviews/design-r1-glm.md:11: F-3 is major; DECLINE is only for a minor finding

@@ -1,0 +1,2 @@
+exit 1
+spec.md:1: pick one level; to move to Standard, split spec.md into requirements.md (or bugfix.md), design.md and tasks.md

@@ -1,0 +1,14 @@
+## Command
+npm test -- export
+
+## Expected
+2 passing
+
+## Before
+0 passing
+
+    12|export function ExportButton() {
+    13|  return null;
+
+## After
+2 passing

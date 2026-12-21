@@ -1,0 +1,2 @@
+exit 1
+spec.md:1: ## Verification review is a self-check but names no evidence file it read

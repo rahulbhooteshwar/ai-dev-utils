@@ -1,0 +1,26 @@
+exit 0
+status-line: Every document starts with a Status line in its first five lines: one of the six states, at most 120 characters. A program README's Status line is at most 120 characters too.
+long-dash: No em or en dashes outside code.
+secret: No line that looks like a secret; a line that holds check:allow-secret is skipped. Scans every file, except in .git and node_modules.
+viewer-line-number: No .md or .txt line that starts with a line number copied from a file viewer.
+diagram-row-width: A Mermaid left-to-right row has at most four nodes.
+diagram-double-edge: At most one Mermaid flowchart edge between two nodes.
+one-level: A folder holds spec.md (Lite) or Standard documents, not both.
+one-requirements-file: A Standard spec has requirements.md or bugfix.md, not both.
+requirements-needed: tasks.md needs requirements.md or bugfix.md.
+requirement-check: Every requirement row has a Check.
+rg-count-zero: A Done when line or a table row's cell backticks an rg command that ends in -c or --count, with no pipe after rg, and says it prints 0.
+requirement-groups: A feature has R-n rows; a bugfix has C-n, R-n and U-n rows.
+prd-import: prd.md has no Mermaid and only full URLs in its links.
+design-verification: design.md has a ## Verification design section.
+design-coverage: design.md cites every requirement ID.
+task-headings: tasks.md or spec.md has #### task headings.
+task-fields: Every task has Depends on, Implements, Changes, Done when, Evidence, Rollback and Status; Lite tasks may leave out Depends on and Rollback.
+task-evidence: A Done task names its evidence file, the file exists, and it has non-empty ## Command, ## Expected, ## Before and ## After sections.
+task-coverage: Every requirement is implemented by a task.
+plan-status: The Status of tasks.md or spec.md follows its tasks: Implementing once one is Done, Verifying once all are, and Done only when every task is.
+verification-review: A Done tasks.md or spec.md has ## Verification review with Reviewer, Date and Result: pass; a self-check (Reviewer: self) names the evidence files it read.
+final-review-link: A Done spec with a final review names the latest one under Review, and it is a clean APPROVE.
+review-file: A review file has Reviewer, Date and Verdict lines, blocker, major or minor severities, and answers that start with FIX:, CONTEST:, ESCALATE: or DECLINE: and a proof or reason, DECLINE only on a minor.
+review-open: Once a review's target is accepted, every finding has an answer and none is still ESCALATE.
+program-index: A program README's index cells match each spec's Status lines, with Lite in the Design and Tasks cells of a Lite child.

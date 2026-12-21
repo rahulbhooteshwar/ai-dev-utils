@@ -1,0 +1,2 @@
+exit 1
+spec.md:1: no U-n rows

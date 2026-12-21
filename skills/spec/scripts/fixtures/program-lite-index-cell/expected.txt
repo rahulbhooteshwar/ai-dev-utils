@@ -1,0 +1,3 @@
+exit 1
+README.md:9: Design reads "Approved", but a-export/spec.md is a Lite spec; write Lite
+README.md:9: Tasks reads "Done", but a-export/spec.md is a Lite spec; write Lite

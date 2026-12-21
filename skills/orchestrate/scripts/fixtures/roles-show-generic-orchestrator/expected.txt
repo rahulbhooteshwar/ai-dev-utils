@@ -1,0 +1,2 @@
+exit 1
+--orchestrator must be an explicit model name, not auto

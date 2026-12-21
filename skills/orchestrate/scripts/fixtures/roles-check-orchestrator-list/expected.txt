@@ -1,0 +1,9 @@
+exit 0
+implementer: pi --model provider-a/small-model
+verifier: cursor --model claude-haiku-5-5-thinking-high --trust --auto-review
+reviewer: skipped claude-opus-5-5-high (same model as orchestrator)
+reviewer: cursor --model gemini-4-neon-high --trust --auto-review
+fact-checker: cursor --model claude-haiku-5-5-thinking-high --trust --auto-review (from verifier)
+researcher: cursor --model claude-haiku-5-5-thinking-high --trust --auto-review (from fact-checker)
+herdr: hc test, herdr-app test
+bindings: 1600b2ef

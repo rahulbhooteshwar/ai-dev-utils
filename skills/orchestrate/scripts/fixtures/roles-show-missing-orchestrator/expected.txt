@@ -1,0 +1,2 @@
+exit 1
+reviewer: list binding requires --orchestrator <model>

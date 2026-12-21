@@ -1,0 +1,2 @@
+exit 1
+tasks.md:3: every task is Done; set Status: Verifying until the final review passes, then Done

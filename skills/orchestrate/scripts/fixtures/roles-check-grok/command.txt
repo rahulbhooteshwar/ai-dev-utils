@@ -1,0 +1,1 @@
+roles.mjs --check --config {work}/config.json --orchestrator orch-model

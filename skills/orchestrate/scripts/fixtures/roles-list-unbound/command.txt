@@ -1,0 +1,1 @@
+roles.mjs list reviewer --config {work}/config.json --orchestrator claude-opus-5-5-medium

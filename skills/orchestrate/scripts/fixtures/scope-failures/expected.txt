@@ -1,0 +1,6 @@
+exit 1
+candidate: FAIL, HEAD is the base v0; commit the tasks first
+scope: FAIL, 3 of 4 changed paths are outside the allowed globs
+outside: docs/x.md
+outside: docs/y.md
+outside: tmp.txt

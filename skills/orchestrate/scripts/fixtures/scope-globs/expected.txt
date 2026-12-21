@@ -1,0 +1,5 @@
+exit 1
+candidate: 1 new commit on v0
+scope: FAIL, 2 of 6 changed paths are outside the allowed globs
+outside: other dir.txt
+outside: src/xa.js

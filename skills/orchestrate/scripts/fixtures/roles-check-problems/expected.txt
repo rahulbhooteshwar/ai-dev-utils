@@ -1,0 +1,8 @@
+exit 1
+reviewr: not a role in roles.json
+implementer: devin: unknown agent devin
+verifier: pi --model provider-a/missing-model: pi --list-models does not list provider-a/missing-model
+reviewer: UNBOUND, required
+fact-checker: pi --model provider-a/missing-model (from verifier): pi --list-models does not list provider-a/missing-model
+researcher: pi --model provider-a/missing-model (from fact-checker): pi --list-models does not list provider-a/missing-model
+herdr: hc test, herdr-app test

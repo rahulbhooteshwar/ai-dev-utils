@@ -1,0 +1,19 @@
+{
+  "roles": {
+    "implementer": {
+      "agent": "codex",
+      "model": "gpt-model",
+      "effort": "medium",
+      "flags": "-c service_tier=default"
+    },
+    "verifier": {
+      "agent": "pi",
+      "model": "provider-a/small-model"
+    },
+    "reviewer": {
+      "agent": "agy",
+      "model": "neon-model",
+      "effort": "medium"
+    }
+  }
+}

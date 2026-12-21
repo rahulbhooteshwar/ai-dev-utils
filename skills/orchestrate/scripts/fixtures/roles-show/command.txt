@@ -1,0 +1,1 @@
+roles.mjs show researcher --config {work}/config.json

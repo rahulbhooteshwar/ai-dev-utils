@@ -1,0 +1,2 @@
+#!/bin/sh
+if [ "$1" = --list-models ]; then printf "Available models\n\nbig-model - Big Model\nother-big-model - Other Big Model\n"; fi

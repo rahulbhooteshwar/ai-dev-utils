@@ -1,0 +1,8 @@
+exit 0
+implementer: pi --model provider-a/small-model: model not checked
+verifier: pi --model provider-a/small-model: model not checked
+reviewer: cursor --model big-model
+fact-checker: pi --model provider-a/small-model (from verifier): model not checked
+researcher: pi --model provider-a/small-model (from fact-checker): model not checked
+herdr: hc test, herdr-app test
+bindings: 32a3464c

@@ -1,0 +1,30 @@
+{
+	"roles": [
+		{
+			"name": "implementer",
+			"required": true,
+			"does": "Implements one phase in its candidate worktree, one commit per task; also prepares minor fixes and drafts the pull request text."
+		},
+		{
+			"name": "verifier",
+			"required": true,
+			"does": "Checks a candidate against its phase's requirements and writes the phase verify review; runs the Lite final review."
+		},
+		{
+			"name": "reviewer",
+			"required": true,
+			"distinctFromOrchestrator": true,
+			"does": "The stronger model: design and adversarial reviews of spec documents, delta rechecks, code reviews, phases whose risk is ordering or shared state, the Standard final review, and BLOCKED tasks."
+		},
+		{
+			"name": "fact-checker",
+			"fallback": "verifier",
+			"does": "Checks every factual claim and cited line of a spec document against the code."
+		},
+		{
+			"name": "researcher",
+			"fallback": "fact-checker",
+			"does": "Writes research digests: each fact with file:line and a short excerpt."
+		}
+	]
+}

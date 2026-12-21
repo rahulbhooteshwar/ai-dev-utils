@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "reviewer": [
+      { "agent": "cursor", "model": "claude-opus-5-5-high", "flags": "--trust --auto-review" },
+      { "agent": "cursor", "model": "claude-opus-5-5-medium", "flags": "--trust --auto-review" }
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+#!/bin/sh
+if [ "$1" = models ]; then printf "You are logged in with cursor.com.\n\nDefault model: neon-model\n\nAvailable models:\n  - small-model\n  - orch-model\n  * neon-model (default)\n"; else echo "unexpected $1"; fi

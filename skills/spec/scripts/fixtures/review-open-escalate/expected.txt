@@ -1,0 +1,2 @@
+exit 1
+reviews/design-r1-glm.md:11: F-1 is still ESCALATE; replace it with the user's ruling, as FIX or CONTEST with Decided <date> by <name>

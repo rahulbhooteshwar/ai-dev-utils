@@ -1,0 +1,11 @@
+{
+  "roles": {
+    "reviewer": [
+      { "agent": "cursor", "model": "gemini-4-neon-high", "flags": "--trust --auto-review" },
+      { "agent": "cursor", "model": "gemini-4-neon-medium", "flags": "--trust --auto-review" },
+      { "agent": "cursor", "model": "claude-sonnet-5-thinking-high", "flags": "--trust --auto-review" },
+      { "agent": "cursor", "model": "claude-opus-5-5-high", "flags": "--trust --auto-review" }
+    ]
+  },
+  "facts": ["Read a blocked agent before assuming a hang."]
+}

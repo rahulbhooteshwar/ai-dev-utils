@@ -1,0 +1,1 @@
+roles.mjs show reviewr --config {work}/config.json

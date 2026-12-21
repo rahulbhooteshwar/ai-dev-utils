@@ -1,0 +1,20 @@
+{
+  "roles": {
+    "reviewr": {
+      "agent": "cursor",
+      "model": "big-model"
+    },
+    "implementer": {
+      "agent": "devin",
+      "model": "gpt"
+    },
+    "verifier": {
+      "agent": "pi",
+      "model": "provider-a/missing-model"
+    },
+    "reviewer": {
+      "agent": "cursor",
+      "model": "<stronger model>"
+    }
+  }
+}
