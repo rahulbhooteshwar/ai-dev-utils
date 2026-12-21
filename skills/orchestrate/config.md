@@ -40,15 +40,14 @@ adapter turns them into the CLI's own flags. The launch argv is always
 | `claude` | `claude-code` | `claude` | `--model` | `--effort` | (not checked) |
 | `codex` | `codex-cli` | `codex` | `--model` | `-c model_reasoning_effort=` | (not checked) |
 | `cursor` | `cursor-agent` | `cursor-agent` | `--model` | (in the model name) | `cursor-agent --list-models` |
-| `grok` | `grok-build-cli` | `grok` | `--model` | `--reasoning-effort` | `grok models` |
-| `grok-build` | | `grok-build agent` | `--model` | (in the model name) | `grok-build agent --list-models` |
+| `grok` | `grok-build`, `grok-build-cli` | `grok` | `--model` | `--effort` | `grok models` |
 | `pi` | | `pi` | `--model` | `--thinking` | `pi --list-models` |
 | `omp` | `oh-my-pi` | `omp` | `--model` | `--thinking` | `omp models --json` |
 | `opencode` | `open-code` | `opencode` | `--model` | (in its config) | `opencode models` |
 | `agy` | | `agy` | `--model` | `--effort` | (not checked) |
 
-An alias works anywhere a kind does. `grok-build-cli` is the native `grok` CLI (Grok Build); `grok-build` is a
-separate adapter for a Cursor-compatible `grok-build agent` launcher. "Not checked" means `--check` reports
+An alias works anywhere a kind does. `grok` is xAI's Grok Build CLI, which replaces the Cursor CLI;
+`cursor` stays for accounts still on `cursor-agent`. "Not checked" means `--check` reports
 "model not checked", which is expected, not an error; the same happens when a list command fails to run.
 
 `roles.mjs show` prints `agent` (the kind as written in the binding), `command` (the full argv, executable first)

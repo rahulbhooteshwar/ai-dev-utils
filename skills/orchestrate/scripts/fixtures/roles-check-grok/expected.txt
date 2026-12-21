@@ -1,8 +1,8 @@
 exit 1
 implementer: pi --model provider-a/small-model
-verifier: grok --model small-model --reasoning-effort high --permission-mode auto
-reviewer: grok --model neon-model --reasoning-effort medium --permission-mode auto
+verifier: grok --model small-model --effort high --permission-mode auto
+reviewer: grok --model neon-model --effort medium --permission-mode auto
 reviewer: grok --model missing-model (skipped candidate): grok models does not list missing-model
-fact-checker: grok --model small-model --reasoning-effort high --permission-mode auto (from verifier)
-researcher: grok --model small-model --reasoning-effort high --permission-mode auto (from fact-checker)
+fact-checker: grok --model small-model --effort high --permission-mode auto (from verifier)
+researcher: grok --model small-model --effort high --permission-mode auto (from fact-checker)
 herdr: hc test, herdr-app test

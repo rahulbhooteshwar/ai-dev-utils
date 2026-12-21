@@ -293,9 +293,10 @@ const version = (bin) => {
 	return run.status === 0 ? run.stdout.trim().split("\n")[0] : null;
 };
 const hcVersion = onPath("hc") ? version("hc") : null;
-const appVersion = onPath("herdr-app") ? version("herdr-app") : null;
+// herdr-app documents no --version flag, so only its presence on PATH is required.
+const appVersion = onPath("herdr-app") ? version("herdr-app") ?? "herdr-app" : null;
 if (!hcVersion) say("herdr: hc is not on PATH or did not report a version", true);
-else if (!appVersion) say("herdr: herdr-app is not on PATH or did not report a version", true);
+else if (!appVersion) say("herdr: herdr-app is not on PATH", true);
 else say(`herdr: ${hcVersion}, ${appVersion}`);
 if (!failed) console.log("bindings: " + bindingFingerprint());
 for (const fact of config.facts ?? []) console.log("fact: " + fact);

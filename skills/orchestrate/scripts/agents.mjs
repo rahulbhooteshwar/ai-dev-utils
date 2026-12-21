@@ -36,14 +36,8 @@ const BUILTINS = {
   grok: {
     command: ["grok"],
     modelArgs: ["--model", "{model}"],
-    effortArgs: ["--reasoning-effort", "{effort}"],
+    effortArgs: ["--effort", "{effort}"],
     listModels: { command: ["grok", "models"], format: "grok-list" },
-  },
-  "grok-build": {
-    command: ["grok-build", "agent"],
-    modelArgs: ["--model", "{model}"],
-    effortArgs: [],
-    listModels: { command: ["grok-build", "agent", "--list-models"], format: "cursor-table" },
   },
   omp: {
     command: ["omp"],
@@ -63,6 +57,7 @@ const ALIASES = {
   "cursor-agent": "cursor",
   "claude-code": "claude",
   "codex-cli": "codex",
+  "grok-build": "grok",
   "grok-build-cli": "grok",
   "oh-my-pi": "omp",
   "open-code": "opencode",

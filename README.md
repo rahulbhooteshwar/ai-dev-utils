@@ -13,7 +13,8 @@ Two agent skills that work with any coding agent that reads `SKILL.md` folders:
 
 ## Install
 
-Needs Node.js 18 or later. `orchestrate` also needs `hc` and `herdr-app` on `PATH`, plus the agent CLIs you bind.
+Needs Node.js 18 or later. `orchestrate` also needs [Herdr](https://herdr.dev/download/) (`hc` from herdr-core and
+the `herdr-app` window) plus the agent CLIs you bind.
 
 ```bash
 git clone https://github.com/rahulbhooteshwar/ai-dev-utils.git
@@ -90,13 +91,18 @@ found.
 |---|---|---|---|---|---|---|
 | `claude` (`claude-code`) | `claude` | `--model` (`opus`, `sonnet`, or a full name) | `--effort` | none | `--permission-mode acceptEdits` or `auto` | run |
 | `codex` (`codex-cli`) | `codex` | `--model` | `-c model_reasoning_effort=` | none | `--sandbox workspace-write --ask-for-approval on-request` | docs |
-| `cursor` (`cursor-agent`) | `cursor-agent` | `--model` | in the model name | `cursor-agent --list-models` | `--sandbox enabled`; avoid `--force` | docs |
-| `grok` (`grok-build-cli`) | `grok` | `--model` | `--reasoning-effort` (alias `--effort`) | `grok models` | `--permission-mode acceptEdits` (third-party docs only) | docs |
-| `grok-build` | `grok-build agent` | `--model` | in the model name | `grok-build agent --list-models` | | no |
+| `cursor` (`cursor-agent`) | `cursor-agent` | `--model` | in the model name | `cursor-agent --list-models` | `--sandbox enabled`; avoid `--force` | docs (legacy Cursor plans) |
+| `grok` (`grok-build`, `grok-build-cli`) | `grok` (Grok Build) | `--model` | `--effort` | `grok models` | `--sandbox`, `--allow`/`--deny`; avoid `--always-approve` | docs |
 | `pi` | `pi` | `--model provider/id` | `--thinking` | `pi --list-models` | | docs |
 | `omp` (`oh-my-pi`) | `omp` | `--model` | `--thinking` | `omp models --json` | `--tools <list>` | partly: `--thinking` and `--json` undocumented |
 | `opencode` (`open-code`) | `opencode` | `--model provider/id` | set in opencode's config | `opencode models` | | docs, except the TUI's `--model` |
 | `agy` | `agy` | `--model` | `--effort` | none (`agy models` exists, format unknown) | `--mode accept-edits` | docs |
+
+Cursor is now part of xAI: Grok Build (`grok`) replaces the Cursor CLI, and `cursor-agent update --channel grok`
+switches an install over. Use `cursor` while your plan is still on `cursor-agent`, and `grok` after.
+
+`hc wait` ends a turn on the status the agent reports to Herdr (OSC 7501); Herdr never guesses it from the screen.
+An agent that doesn't report status can't be waited on reliably, so check that yours does before binding it.
 
 None of these were run against a live model here: the tests use fake CLIs. The model-list parsers follow each
 CLI's output as the original author saw it; if `--check` reports a model as missing that the CLI accepts, compare
