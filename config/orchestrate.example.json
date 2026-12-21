@@ -1,31 +1,33 @@
 {
   "roles": {
     "implementer": {
-      "agent": "cursor",
-      "model": "model-a",
-      "flags": "--trust --auto-review"
+      "agent": "codex",
+      "model": "<cheaper model>",
+      "effort": "medium",
+      "flags": "--sandbox workspace-write --ask-for-approval on-request"
     },
     "verifier": {
-      "agent": "cursor",
-      "model": "model-b",
-      "flags": "--trust --auto-review"
+      "agent": "pi",
+      "model": "<provider>/<small model>",
+      "effort": "high"
     },
     "reviewer": [
       {
-        "agent": "cursor",
-        "model": "model-c",
-        "flags": "--trust --auto-review"
+        "agent": "claude",
+        "model": "opus",
+        "effort": "high",
+        "flags": "--permission-mode acceptEdits"
       },
       {
-        "agent": "cursor",
-        "model": "model-b",
-        "flags": "--trust --auto-review"
+        "agent": "grok",
+        "model": "<stronger model>",
+        "effort": "high"
       }
     ]
   },
-  "orchestratorModels": [
-    "orchestrator-model"
-  ],
+  "orchestratorModels": [],
   "facts": [],
-  "preferences": []
+  "preferences": [
+    "Commit to the working branch only with my approval; per-phase commits are approved."
+  ]
 }

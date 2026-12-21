@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Reads the roles this skill needs (roles.json) and the user's local config, which binds each role to an agent
-// adapter and a model. Built-in adapters are pi, cursor, claude, codex, agy, grok, omp and opencode; a config
+// adapter and a model. Built-in adapters are listed in config.md; a config
 // may override them or add custom agents. No dependencies.
 //
 //   roles.mjs --check [--config <file>] [--orchestrator <model>]
@@ -260,7 +260,7 @@ const checkCandidate = (roleLabel, candidate, suffix = "", silentOk = false) => 
 for (const role of roles) {
 	const b = bound(role.name);
 	if (!b) {
-		say(role.name + ": UNBOUND, required", true);
+		say(role.name + ": UNBOUND, " + (role.required ? "required" : "falls back to " + role.fallback + ", which is unbound"), true);
 		continue;
 	}
 	if (b.error) {
