@@ -4,6 +4,7 @@ verifier: pi --model provider-a/small-model --thinking high
 reviewer: cursor --model big-model --trust
 fact-checker: pi --model provider-a/small-model --thinking high (from verifier)
 researcher: pi --model provider-a/small-model --thinking high (from fact-checker)
+cursor: reports no status to Herdr; waits use the done file
 herdr: hc test, herdr-app
 bindings: 51e2a0b4
 fact: Read a blocked agent before assuming a hang.

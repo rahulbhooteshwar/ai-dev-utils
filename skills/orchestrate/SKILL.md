@@ -74,16 +74,21 @@ in the attempt's report folder, outside every worktree.
 `herdr-app` owns visible panes and `hc` owns terminal I/O; `scripts/herdr-agent.mjs` wraps both.
 
 ```bash
-# Launch; prints JSON with the pane and terminal IDs
-node scripts/herdr-agent.mjs launch --name <attempt> --cwd <worktree> --prompt-file <prompt file> -- <each item of command, as its own word>
-# Wait for completion (default timeout 7200s)
-node scripts/herdr-agent.mjs wait --terminal <terminal id> --timeout 7200
+# Launch: waits until the agent is ready, sends the prompt, checks the turn started; prints JSON
+node scripts/herdr-agent.mjs launch --name <attempt> --cwd <worktree> --prompt-file <prompt file> \
+  --status <status from show> -- <each item of command, as its own word>
+# Wait for the turn to end (default timeout 7200s)
+node scripts/herdr-agent.mjs wait --terminal <terminal id> --done-file <report folder>/<attempt>.done --timeout 7200
 # Inspect
 node scripts/herdr-agent.mjs status --terminal <terminal id>
 node scripts/herdr-agent.mjs read --terminal <terminal id> --lines 200
 # Close when done
 node scripts/herdr-agent.mjs close --terminal <terminal id> --pane <pane id>
 ```
+
+Herdr knows an agent's turn ended only from the agent's own status reports; `show` prints `status` (`yes`, `no` or
+`unknown`) for each adapter. `wait` uses `hc wait` for an agent that reports status and otherwise waits for the
+done file, which every prompt asks the agent to write.
 
 Without the helper, `herdr-app do terminal.open --folder <worktree> --place right --name <attempt> --argv
 '<command as JSON>'` opens the pane and returns `{pane, terminal}`; `hc label`, `send`, `wait`, `get`, `read` and
@@ -92,12 +97,16 @@ layout control (`herdr-app do pane.split`, `pane.resize`).
 
 - Write each item of `command` out as its own word, such as `pi --model <model> --thinking high`. Never put them
   in one shell variable: zsh passes it as a single argument, and the agent fails to start.
-- After the prompt, check status to confirm it is working. One that never starts is a failed attempt:
-  record it and launch again or escalate.
+- `launch` exits 1 without sending when the agent shows a dialog, is blocked, exits, or is not ready in time,
+  and with `started: false` when the prompt went out but no turn began. Read its `screen` and the pane: answer a
+  trust or sign-in dialog yourself only when it is for the attempt's worktree; otherwise it is a failed attempt.
+  Record it and launch again or escalate. `started: "unconfirmed"` (no status) means the prompt arrived: read the
+  terminal once to see it working.
 - Start the wait once and await its exit. Never poll in a loop or sleep. Restart a wait only
   after a read shows the agent working again, because a wait on an idle terminal returns at once.
 - A wait can end early when its pane moves, and an agent running a background task can read idle before it
   finishes. Check the report file before moving on or closing the pane; if it is missing, read the terminal and wait.
+  A `wait` that exits 3 timed out with no done file: read the terminal before deciding.
 - When the wait returns blocked, read the terminal. Approve only actions inside the dispatch's allowed paths;
   otherwise answer no and say why.
 - Take the result from the files the prompt asked for, never from the reply alone. The reply's last line is

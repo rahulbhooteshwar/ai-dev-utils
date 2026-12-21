@@ -177,7 +177,7 @@ if (command === "show") {
 		console.log(roleName + ": " + built.error);
 		process.exit(1);
 	}
-	console.log(JSON.stringify({ role: roleName, ...shown, args: built.args, command: built.command, facts: config.facts ?? [] }, null, 2));
+	console.log(JSON.stringify({ role: roleName, ...shown, args: built.args, command: built.command, status: built.status, facts: config.facts ?? [] }, null, 2));
 	process.exit(0);
 }
 
@@ -202,7 +202,7 @@ if (command === "list") {
 	const listed = distinct.map((c) => {
 		const built = commandFor(c);
 		if (built.error) return { agent: c.agent, model: c.model, error: built.error };
-		return { agent: c.agent, model: c.model, args: built.args, command: built.command };
+		return { agent: c.agent, model: c.model, args: built.args, command: built.command, status: built.status };
 	});
 	const failedCandidate = listed.find((c) => c.error);
 	if (failedCandidate) {
@@ -275,6 +275,16 @@ for (const role of roles) {
 	for (const candidate of b.candidates ?? []) {
 		if (candidate.agent === b.agent && candidate.model === b.model) continue;
 		checkCandidate(role.name, candidate, " (skipped candidate)", true);
+	}
+}
+// Herdr knows a turn ended only from the agent's own status reports, so name the bound agents that may not send any.
+const statusNoted = new Set();
+for (const role of roles) {
+	for (const candidate of bound(role.name)?.candidates ?? []) {
+		const agent = resolve(candidate.agent);
+		if (agent.error || agent.status === "yes" || statusNoted.has(agent.canonical)) continue;
+		statusNoted.add(agent.canonical);
+		say(`${candidate.agent}: ${agent.status === "no" ? "reports no" : "may not report"} status to Herdr; waits use the done file`);
 	}
 }
 if (orchestrator) {

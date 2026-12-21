@@ -5,5 +5,6 @@ reviewer: skipped claude-opus-5-5-high (same model as orchestrator)
 reviewer: cursor --model gemini-4-neon-high --trust --auto-review
 fact-checker: cursor --model claude-haiku-5-5-thinking-high --trust --auto-review (from verifier)
 researcher: cursor --model claude-haiku-5-5-thinking-high --trust --auto-review (from fact-checker)
+cursor: reports no status to Herdr; waits use the done file
 herdr: hc test, herdr-app test
 bindings: 1600b2ef

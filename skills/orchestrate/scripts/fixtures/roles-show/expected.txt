@@ -18,6 +18,7 @@ exit 0
     "--thinking",
     "high"
   ],
+  "status": "yes",
   "facts": [
     "Read a blocked agent before assuming a hang."
   ]

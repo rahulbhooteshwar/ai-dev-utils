@@ -17,10 +17,10 @@ open points.
 
 - No adapter has been run against a live model. Flags were checked against official docs, and Claude Code
   against its installed `--help`; see the README's agent table for each row.
-- `herdr-agent.mjs launch` sends the prompt right after opening the pane. `hc run` with a template waits for the
-  agent's first status report (or quiet output) before its opening message; switching to it would stop a prompt
-  from landing before the agent is ready.
-- Which agents report status to Herdr (OSC 7501) isn't documented. `hc wait` depends on it.
+- Status support per agent (OSC 7501) comes from public write-ups, not vendor docs. Confirm agy and omp on a real
+  machine and set their `status` in `agents.mjs`.
+- The readiness check for agents without status relies on a quiet screen and a dialog pattern
+  (`DIALOG` in `herdr-agent.mjs`). Add a phrase there when a CLI shows a first-run dialog it misses.
 - `agy models` and `codex debug models` can list models, but their output formats are unknown, so `--check`
   doesn't check those models yet.
 - The model-list parsers for `pi`, `omp`, `opencode` and `grok` follow output formats that no public doc

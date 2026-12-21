@@ -35,16 +35,20 @@ adapter turns them into the CLI's own flags. The launch argv is always
 
 ### Built-in adapters
 
-| `agent` | Aliases | Command | Model | Effort | `--check` lists models with |
-|---|---|---|---|---|---|
-| `claude` | `claude-code` | `claude` | `--model` | `--effort` | (not checked) |
-| `codex` | `codex-cli` | `codex` | `--model` | `-c model_reasoning_effort=` | (not checked) |
-| `cursor` | `cursor-agent` | `cursor-agent` | `--model` | (in the model name) | `cursor-agent --list-models` |
-| `grok` | `grok-build`, `grok-build-cli` | `grok` | `--model` | `--effort` | `grok models` |
-| `pi` | | `pi` | `--model` | `--thinking` | `pi --list-models` |
-| `omp` | `oh-my-pi` | `omp` | `--model` | `--thinking` | `omp models --json` |
-| `opencode` | `open-code` | `opencode` | `--model` | (in its config) | `opencode models` |
-| `agy` | | `agy` | `--model` | `--effort` | (not checked) |
+| `agent` | Aliases | Command | Model | Effort | `--check` lists models with | `status` |
+|---|---|---|---|---|---|---|
+| `claude` | `claude-code` | `claude` | `--model` | `--effort` | (not checked) | yes, from 2.1.295 |
+| `codex` | `codex-cli` | `codex` | `--model` | `-c model_reasoning_effort=` | (not checked) | yes, from 0.163.0 |
+| `cursor` | `cursor-agent` | `cursor-agent` | `--model` | (in the model name) | `cursor-agent --list-models` | no |
+| `grok` | `grok-build`, `grok-build-cli` | `grok` | `--model` | `--effort` | `grok models` | yes, from 1.0.52 |
+| `pi` | | `pi` | `--model` | `--thinking` | `pi --list-models` | yes |
+| `omp` | `oh-my-pi` | `omp` | `--model` | `--thinking` | `omp models --json` | unknown |
+| `opencode` | `open-code` | `opencode` | `--model` | (in its config) | `opencode models` | yes, OpenCode 2.2.0 and later |
+| `agy` | | `agy` | `--model` | `--effort` | (not checked) | unknown |
+
+`status` says whether the CLI reports its state to Herdr (OSC 7501), which is how `hc wait` knows a turn ended.
+For `no` and `unknown`, `herdr-agent.mjs` waits for the attempt's done file instead, and `--check` names the
+agent. An older CLI than the version shown reports nothing: update it, or override `status` to `no`.
 
 An alias works anywhere a kind does. `grok` is xAI's Grok Build CLI, which replaces the Cursor CLI;
 `cursor` stays for accounts still on `cursor-agent`. "Not checked" means `--check` reports
@@ -74,6 +78,7 @@ and `args` (the same without the executable, kept for compatibility). Launch `co
 - `modelArgs`, `effortArgs`: argv with `{model}` and `{effort}` placeholders. Use `[]` for a CLI with no effort
   flag.
 - `flags`: string or array, added to every launch of this agent.
+- `status`: `yes`, `no` or `unknown` (the default for a new kind): whether the CLI reports status to Herdr.
 - `listModels`: `null` (model not checked), or `{command, format}`. Formats: `lines` (one model per line),
   `first-column` (first word of each line), `cursor-table` (first word of lines containing ` - `),
   `provider-table` (`provider model` columns, header skipped), `grok-list` (`- model` bullets), `omp-json`

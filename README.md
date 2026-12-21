@@ -87,22 +87,26 @@ is appended as is. "Flags checked" says how each row was verified on 2026-12-21:
 installed CLI's `--help`, **docs** against its official documentation, **no** means no public documentation was
 found.
 
-| `agent` (aliases) | Launches | Model | Effort | Model list for `--check` | Useful `flags` for executors | Flags checked |
-|---|---|---|---|---|---|---|
-| `claude` (`claude-code`) | `claude` | `--model` (`opus`, `sonnet`, or a full name) | `--effort` | none | `--permission-mode acceptEdits` or `auto` | run |
-| `codex` (`codex-cli`) | `codex` | `--model` | `-c model_reasoning_effort=` | none | `--sandbox workspace-write --ask-for-approval on-request` | docs |
-| `cursor` (`cursor-agent`) | `cursor-agent` | `--model` | in the model name | `cursor-agent --list-models` | `--sandbox enabled`; avoid `--force` | docs (legacy Cursor plans) |
-| `grok` (`grok-build`, `grok-build-cli`) | `grok` (Grok Build) | `--model` | `--effort` | `grok models` | `--sandbox`, `--allow`/`--deny`; avoid `--always-approve` | docs |
-| `pi` | `pi` | `--model provider/id` | `--thinking` | `pi --list-models` | | docs |
-| `omp` (`oh-my-pi`) | `omp` | `--model` | `--thinking` | `omp models --json` | `--tools <list>` | partly: `--thinking` and `--json` undocumented |
-| `opencode` (`open-code`) | `opencode` | `--model provider/id` | set in opencode's config | `opencode models` | | docs, except the TUI's `--model` |
-| `agy` | `agy` | `--model` | `--effort` | none (`agy models` exists, format unknown) | `--mode accept-edits` | docs |
+| `agent` (aliases) | Launches | Model | Effort | Model list for `--check` | Reports status to Herdr | Useful `flags` for executors | Flags checked |
+|---|---|---|---|---|---|---|---|
+| `claude` (`claude-code`) | `claude` | `--model` (`opus`, `sonnet`, or a full name) | `--effort` | none | yes, from 2.1.295 | `--permission-mode acceptEdits` or `auto` | run |
+| `codex` (`codex-cli`) | `codex` | `--model` | `-c model_reasoning_effort=` | none | yes, from 0.163.0 | `--sandbox workspace-write --ask-for-approval on-request` | docs |
+| `cursor` (`cursor-agent`) | `cursor-agent` | `--model` | in the model name | `cursor-agent --list-models` | no | `--sandbox enabled`; avoid `--force` | docs (legacy Cursor plans) |
+| `grok` (`grok-build`, `grok-build-cli`) | `grok` (Grok Build) | `--model` | `--effort` | `grok models` | yes, from 1.0.52 | `--sandbox`, `--allow`/`--deny`; avoid `--always-approve` | docs |
+| `pi` | `pi` | `--model provider/id` | `--thinking` | `pi --list-models` | yes | | docs |
+| `omp` (`oh-my-pi`) | `omp` | `--model` | `--thinking` | `omp models --json` | unknown | `--tools <list>` | partly: `--thinking` and `--json` undocumented |
+| `opencode` (`open-code`) | `opencode` | `--model provider/id` | set in opencode's config | `opencode models` | OpenCode 2.2.0 and later | | docs, except the TUI's `--model` |
+| `agy` | `agy` | `--model` | `--effort` | none (`agy models` exists, format unknown) | unknown | `--mode accept-edits` | docs |
 
 Cursor is now part of xAI: Grok Build (`grok`) replaces the Cursor CLI, and `cursor-agent update --channel grok`
 switches an install over. Use `cursor` while your plan is still on `cursor-agent`, and `grok` after.
 
-`hc wait` ends a turn on the status the agent reports to Herdr (OSC 7501); Herdr never guesses it from the screen.
-An agent that doesn't report status can't be waited on reliably, so check that yours does before binding it.
+**Status reporting.** Herdr knows an agent finished its turn only when the agent reports its status (OSC 7501); it
+never guesses from the screen. The helper uses `hc wait` for agents that report status, and for the rest waits for
+a done file that every prompt asks the agent to write. Before sending a prompt it waits until the agent is ready
+(its first status report, or a screen that stops changing), and it refuses to send into a trust or sign-in dialog.
+Status support comes from public write-ups dated December 2026, not vendor docs; override `status` in your config
+if yours behaves differently.
 
 None of these were run against a live model here: the tests use fake CLIs. The model-list parsers follow each
 CLI's output as the original author saw it; if `--check` reports a model as missing that the CLI accepts, compare
