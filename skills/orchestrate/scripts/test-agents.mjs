@@ -81,16 +81,8 @@ try {
 			"grok",
 			"--model",
 			"grok-4.7",
-			"--reasoning-effort",
+			"--effort",
 			"high",
-		]);
-	});
-	check("built-in Grok Build launcher", () => {
-		assert.deepEqual(command({}, "grok-build", "grok-4.7-high", "high").command, [
-			"grok-build",
-			"agent",
-			"--model",
-			"grok-4.7-high",
 		]);
 	});
 	check("aliases", () => {
@@ -98,6 +90,7 @@ try {
 			"cursor-agent": "cursor",
 			"claude-code": "claude",
 			"codex-cli": "codex",
+			"grok-build": "grok",
 			"grok-build-cli": "grok",
 			"oh-my-pi": "omp",
 			"open-code": "opencode",
@@ -167,6 +160,18 @@ try {
 			"--verbose",
 			"--extra",
 		]);
+	});
+	check("status reporting", () => {
+		const status = (config, name) => command(config, name).status;
+		assert.deepEqual(
+			["claude", "codex", "grok", "pi", "opencode", "cursor", "agy", "omp"].map((n) => status({}, n)),
+			["yes", "yes", "yes", "yes", "yes", "no", "unknown", "unknown"],
+		);
+		assert.equal(status({}, "cursor-agent"), "no");
+		assert.equal(status({ agents: { mine: { command: ["mine"] } } }, "mine"), "unknown");
+		assert.equal(status({ agents: { mine: { extends: "claude" } } }, "mine"), "yes");
+		assert.equal(status({ agents: { cursor: { status: "yes" } } }, "cursor"), "yes");
+		assert.equal(validateAgentConfig({ agents: { mine: { command: ["mine"], status: "maybe" } } }).valid, false);
 	});
 	check("invalid custom agent", () => {
 		const result = validateAgentConfig({ agents: { broken: { modelArgs: ["--model", "{model}"] } } });

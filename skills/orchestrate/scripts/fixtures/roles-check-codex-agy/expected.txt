@@ -4,5 +4,6 @@ verifier: pi --model provider-a/small-model: model not checked
 reviewer: agy --model neon-model --effort medium: model not checked
 fact-checker: pi --model provider-a/small-model (from verifier): model not checked
 researcher: pi --model provider-a/small-model (from fact-checker): model not checked
+agy: may not report status to Herdr; waits use the done file
 herdr: hc test, herdr-app test
 bindings: 0dfb8a0c

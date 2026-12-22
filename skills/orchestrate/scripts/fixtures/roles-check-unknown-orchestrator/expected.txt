@@ -4,5 +4,6 @@ verifier: cursor --model claude-haiku-5-5-thinking-high
 reviewer: cursor --model claude-opus-5-5-high
 fact-checker: cursor --model claude-haiku-5-5-thinking-high (from verifier)
 researcher: cursor --model claude-haiku-5-5-thinking-high (from fact-checker)
+cursor: reports no status to Herdr; waits use the done file
 --orchestrator opuss: matches no model in config or CLI listings
 herdr: hc test, herdr-app test

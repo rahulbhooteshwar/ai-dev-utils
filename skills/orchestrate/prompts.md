@@ -23,7 +23,8 @@ Rules:
   tasks name, if you implement. Never push, never touch another branch, and never run git gc, prune or config.
 - Write your results to <report folder> report files. Your reply's last line is exactly
   "<attempt> DONE", "<attempt> DONE_WITH_CONCERNS: <concerns>", "<attempt> BLOCKED: <reason>" or
-  "<attempt> NEEDS_CONTEXT: <question>" — using the attempt name, not pane IDs.
+  "<attempt> NEEDS_CONTEXT: <question>" — using the attempt name, not pane IDs. Write that same line to
+  <report folder>/<attempt>.done as your very last step.
 - If something is unclear, stop with NEEDS_CONTEXT rather than guess.
 ```
 

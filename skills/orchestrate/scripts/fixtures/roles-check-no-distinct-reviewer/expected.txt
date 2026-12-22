@@ -4,4 +4,5 @@ verifier: cursor --model claude-haiku-5-5-thinking-high --trust --auto-review
 reviewer: no binding differs from orchestrator claude-opus-5-5-medium
 fact-checker: cursor --model claude-haiku-5-5-thinking-high --trust --auto-review (from verifier)
 researcher: cursor --model claude-haiku-5-5-thinking-high --trust --auto-review (from fact-checker)
+cursor: reports no status to Herdr; waits use the done file
 herdr: hc test, herdr-app test

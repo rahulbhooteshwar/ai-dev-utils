@@ -64,19 +64,21 @@ prompt: a visible countdown makes a model wrap up early.
 
 ## 3. Running an executor
 
-`node scripts/roles.mjs show <role> --orchestrator <your model>` prints a JSON object with `role`, `agent`, `model`, `args` and `command`. `agent` is the config kind (built-ins: `pi`, `cursor`, `claude`, `codex`, `agy`, `grok`, `grok-build`, `omp`, `opencode`; plus any custom `agents` key; aliases like `cursor-agent`/`claude-code`/`codex-cli`/`grok-build-cli`/`oh-my-pi`/`open-code` resolve to their canonical kind); `model` is passed to that adapter; `command` is the full argv the adapter built including the CLI executable as its first element (e.g. `omp`, `opencode`, `cursor-agent`, `claude`, `codex`, `grok`, `grok-build agent`); `args` is the arguments after the executable, kept for compatibility. The orchestrator must launch the exact `command` array from JSON, not just `args`, so the executable is not dropped. `orchestratorModels` only validates the `--orchestrator` value, not executors. Name each agent by its attempt,
+`node scripts/roles.mjs show <role> --orchestrator <your model>` prints the role's binding as JSON. Launch its
+`command` array exactly (executable first); never launch `args` alone, which drops the executable. Adapters and
+their flags are in [config.md](config.md#built-in-adapters). Name each agent by its attempt,
 `p<n>-<role>-a<k>`, or `s-<target>-<role>-a<k>` before the phases: herdr takes 1 to 32 characters, lowercase
 letters, digits, `-` and `_`, starting with a letter. Write its prompt from [prompts.md](prompts.md) to a file
 in the attempt's report folder, outside every worktree.
 
-`herdr-app` owns visible panes; `hc` owns terminal I/O. The helper at `scripts/herdr-agent.mjs` wraps both.
-Prefer the helper; use `herdr-app`/`hc` directly only for explicit layout control.
+`herdr-app` owns visible panes and `hc` owns terminal I/O; `scripts/herdr-agent.mjs` wraps both.
 
 ```bash
-# Launch: full command argv items as separate words; records pane/terminal IDs from JSON
-node scripts/herdr-agent.mjs launch --name <attempt> --cwd <worktree> --prompt-file <prompt file> -- <each item of command, as its own word>
-# Wait for completion (default timeout 7200s)
-node scripts/herdr-agent.mjs wait --terminal <terminal id> --timeout 7200
+# Launch: waits until the agent is ready, sends the prompt, checks the turn started; prints JSON
+node scripts/herdr-agent.mjs launch --name <attempt> --title "<role>: <what>" --cwd <worktree> \
+  --prompt-file <prompt file> --status <status from show> -- <each item of command, as its own word>
+# Wait for the turn to end (default timeout 7200s)
+node scripts/herdr-agent.mjs wait --terminal <terminal id> --done-file <report folder>/<attempt>.done --timeout 7200
 # Inspect
 node scripts/herdr-agent.mjs status --terminal <terminal id>
 node scripts/herdr-agent.mjs read --terminal <terminal id> --lines 200
@@ -84,18 +86,30 @@ node scripts/herdr-agent.mjs read --terminal <terminal id> --lines 200
 node scripts/herdr-agent.mjs close --terminal <terminal id> --pane <pane id>
 ```
 
-Equivalents without the helper: `herdr-app do terminal.open --folder <worktree> --place right --name <attempt> --argv <json-array from command>` returns `{pane,terminal}`; `hc label <terminal> attempt=<attempt>`; `hc send <terminal> "$(cat <prompt file>)" --json`; `hc wait <terminal> --timeout 7200 --json`; `hc get <terminal> --json`; `hc read <terminal> --lines 200`; `hc kill <terminal> --json`; `herdr-app do pane.close --pane <pane id>`.
+`launch` starts the agent through the user's interactive `$SHELL`, so it gets the same environment (API keys
+from `~/.zshrc`, for example) as a tab opened by hand; Herdr alone would give it only the login-shell exports.
+Pass `--no-shell` only when the user asks. `--title` names the pane for its purpose, such as
+`implementer: phase 1`, `reviewer: design.md` or `verifier: phase 2`. Always start an executor with `herdr-agent.mjs launch`, never with
+`herdr-app do terminal.open`, `pane.split` or `hc run` directly, and check that the `argv` it prints starts with the
+shell. Herdr knows an agent's turn ended only from the agent's own status reports; `show` prints `status` (`yes`, `no` or
+`unknown`) for each adapter. `wait` uses `hc wait` for an agent that reports status and otherwise waits for the
+done file, which every prompt asks the agent to write.
 
-Pane layout: use `herdr-app ls` and `herdr-app status` to inspect. For deterministic placement, use `herdr-app do pane.split --direction right --pane <id> --argv '<json from command>'` for explicit split control and `herdr-app do pane.resize --direction right --pane <id> --px 40` to adjust. `terminal.open` creates the pane in the active tab; for deterministic placement use `pane.split` with `argv` set to the `command` JSON array and then label/send via `hc`, but prefer the helper.
+Use `herdr-app do pane.split`, `pane.resize` and `hc` directly only for layout control and inspection, never to
+start an executor: they skip the shell wrapper, so keys set in `~/.zshrc` are missing.
 
-- Write each item of `command` out as its own word, such as `pi --model <model> --thinking high` (the binary is the first element). Never put them in
-  one shell variable: zsh passes it as a single argument, and the agent fails to start. `args` excludes the binary and must not be used alone to launch, or the executable is dropped.
-- After the prompt, check status to confirm it is working. One that never starts is a failed attempt:
-  record it and launch again or escalate.
+- Write each item of `command` out as its own word, such as `pi --model <model> --thinking high`. Never put them
+  in one shell variable: zsh passes it as a single argument, and the agent fails to start.
+- `launch` exits 1 without sending when the agent shows a dialog, is blocked, exits, or is not ready in time,
+  and with `started: false` when the prompt went out but no turn began. Read its `screen` and the pane: answer a
+  trust or sign-in dialog yourself only when it is for the attempt's worktree; otherwise it is a failed attempt.
+  Record it and launch again or escalate. `started: "unconfirmed"` (no status) means the prompt arrived: read the
+  terminal once to see it working.
 - Start the wait once and await its exit. Never poll in a loop or sleep. Restart a wait only
   after a read shows the agent working again, because a wait on an idle terminal returns at once.
 - A wait can end early when its pane moves, and an agent running a background task can read idle before it
   finishes. Check the report file before moving on or closing the pane; if it is missing, read the terminal and wait.
+  A `wait` that exits 3 timed out with no done file: read the terminal before deciding.
 - When the wait returns blocked, read the terminal. Approve only actions inside the dispatch's allowed paths;
   otherwise answer no and say why.
 - Take the result from the files the prompt asked for, never from the reply alone. The reply's last line is

@@ -4,4 +4,5 @@ verifier: cursor --model claude-haiku-5-5-thinking-high
 reviewer: list binding requires --orchestrator <model>
 fact-checker: cursor --model claude-haiku-5-5-thinking-high (from verifier)
 researcher: cursor --model claude-haiku-5-5-thinking-high (from fact-checker)
+cursor: reports no status to Herdr; waits use the done file
 herdr: hc test, herdr-app test

@@ -4,4 +4,5 @@ verifier: cursor --model claude-opus-5-5-high
 reviewer: matches orchestrator claude-opus-5-5-medium
 fact-checker: cursor --model claude-opus-5-5-high (from verifier)
 researcher: cursor --model claude-opus-5-5-high (from fact-checker)
+cursor: reports no status to Herdr; waits use the done file
 herdr: hc test, herdr-app test

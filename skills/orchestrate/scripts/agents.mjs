@@ -1,58 +1,70 @@
 #!/usr/bin/env node
 // Dependency-free ESM agent adapter module.
+//
+// status says whether the CLI reports its state to Herdr through OSC 7501 ("yes", "no" or "unknown"), and
+// statusSince the first version that does. Herdr never infers status from the screen, so herdr-agent.mjs waits on
+// a done file instead for an agent without it. Sources, checked 2026-12-21: Claude Code 2.1.295, Codex
+// rust-v0.163.0, Grok Build 1.0.52 and OpenCode 2.2.0 (OpenCode 2 only) added it; pi has it; the Cursor CLI
+// doesn't; nothing public covers agy or omp.
 import { spawnSync } from "node:child_process";
 
 const BUILTINS = {
   pi: {
     command: ["pi"],
+    status: "yes",
     modelArgs: ["--model", "{model}"],
     effortArgs: ["--thinking", "{effort}"],
     listModels: { command: ["pi", "--list-models"], format: "provider-table" },
   },
   cursor: {
     command: ["cursor-agent"],
+    status: "no",
     modelArgs: ["--model", "{model}"],
     effortArgs: [],
     listModels: { command: ["cursor-agent", "--list-models"], format: "cursor-table" },
   },
   claude: {
     command: ["claude"],
+    status: "yes",
+    statusSince: "2.1.295",
     modelArgs: ["--model", "{model}"],
     effortArgs: ["--effort", "{effort}"],
     listModels: null,
   },
   codex: {
     command: ["codex"],
+    status: "yes",
+    statusSince: "0.163.0",
     modelArgs: ["--model", "{model}"],
     effortArgs: ["-c", "model_reasoning_effort={effort}"],
     listModels: null,
   },
   agy: {
     command: ["agy"],
+    status: "unknown",
     modelArgs: ["--model", "{model}"],
     effortArgs: ["--effort", "{effort}"],
     listModels: null,
   },
   grok: {
     command: ["grok"],
+    status: "yes",
+    statusSince: "1.0.52",
     modelArgs: ["--model", "{model}"],
-    effortArgs: ["--reasoning-effort", "{effort}"],
+    effortArgs: ["--effort", "{effort}"],
     listModels: { command: ["grok", "models"], format: "grok-list" },
-  },
-  "grok-build": {
-    command: ["grok-build", "agent"],
-    modelArgs: ["--model", "{model}"],
-    effortArgs: [],
-    listModels: { command: ["grok-build", "agent", "--list-models"], format: "cursor-table" },
   },
   omp: {
     command: ["omp"],
+    status: "unknown",
     modelArgs: ["--model", "{model}"],
     effortArgs: ["--thinking", "{effort}"],
     listModels: { command: ["omp", "models", "--json"], format: "omp-json" },
   },
   opencode: {
     command: ["opencode"],
+    status: "yes",
+    statusSince: "2.2.0",
     modelArgs: ["--model", "{model}"],
     effortArgs: [],
     listModels: { command: ["opencode", "models"], format: "lines" },
@@ -63,6 +75,7 @@ const ALIASES = {
   "cursor-agent": "cursor",
   "claude-code": "claude",
   "codex-cli": "codex",
+  "grok-build": "grok",
   "grok-build-cli": "grok",
   "oh-my-pi": "omp",
   "open-code": "opencode",
@@ -85,6 +98,8 @@ function cloneBuiltin(b) {
     modelArgs: [...b.modelArgs],
     effortArgs: [...b.effortArgs],
     flags: [...(b.flags ?? [])],
+    status: b.status ?? "unknown",
+    statusSince: b.statusSince ?? null,
     listModels: b.listModels ? { ...b.listModels, command: [...b.listModels.command] } : null,
   };
 }
@@ -261,6 +276,9 @@ function validateAgentEntry(name, cfg) {
       errors.push(`agent ${name}: flags must be a string or string array`);
     }
   }
+  if ("status" in cfg && !["yes", "no", "unknown"].includes(cfg.status)) {
+    errors.push(`agent ${name}: status must be yes, no or unknown`);
+  }
   if ("listModels" in cfg) {
     const lm = cfg.listModels;
     if (lm !== null) {
@@ -327,10 +345,16 @@ export function resolveAgentRegistry(config) {
         modelArgs: base ? [...base.modelArgs] : ["--model", "{model}"],
         effortArgs: base ? [...base.effortArgs] : [],
         flags: base ? [...(base.flags ?? [])] : [],
+        status: base ? base.status : "unknown",
+        statusSince: base ? base.statusSince : null,
         listModels: base ? (base.listModels ? { ...base.listModels, command: [...base.listModels.command] } : null) : null,
       };
 
       if ("command" in cfg) def.command = [...cfg.command];
+      if ("status" in cfg) {
+        def.status = cfg.status;
+        def.statusSince = null;
+      }
       if ("modelArgs" in cfg) def.modelArgs = [...cfg.modelArgs];
       if ("effortArgs" in cfg) def.effortArgs = [...cfg.effortArgs];
       if ("flags" in cfg) def.flags = typeof cfg.flags === "string" ? cfg.flags.split(/\s+/).filter(Boolean) : [...cfg.flags];
@@ -391,7 +415,7 @@ export function buildAgentCommand(agent, model, effort, flags) {
   const flagsArray = [...normalizeFlags(agent.flags), ...normalizeFlags(flags)];
   const command = [...expandedCommand, ...expandedModelArgs, ...expandedEffortArgs, ...flagsArray];
   const args = command.slice(1);
-  return { agent: agent.name, model, args, command };
+  return { agent: agent.name, model, args, command, status: agent.status ?? "unknown" };
 }
 
 export function listAgentModels(agent) {

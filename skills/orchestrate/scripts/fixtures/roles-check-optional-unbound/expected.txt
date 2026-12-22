@@ -1,0 +1,8 @@
+exit 1
+implementer: pi --model provider-a/small-model
+verifier: UNBOUND, required
+reviewer: cursor --model big-model
+fact-checker: UNBOUND, falls back to verifier, which is unbound
+researcher: UNBOUND, falls back to fact-checker, which is unbound
+cursor: reports no status to Herdr; waits use the done file
+herdr: hc test, herdr-app test

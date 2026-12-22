@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Reads the roles this skill needs (roles.json) and the user's local config, which binds each role to an agent
-// adapter and a model. Built-in adapters are pi, cursor, claude, codex, agy, grok, omp and opencode; a config
+// adapter and a model. Built-in adapters are listed in config.md; a config
 // may override them or add custom agents. No dependencies.
 //
 //   roles.mjs --check [--config <file>] [--orchestrator <model>]
@@ -177,7 +177,7 @@ if (command === "show") {
 		console.log(roleName + ": " + built.error);
 		process.exit(1);
 	}
-	console.log(JSON.stringify({ role: roleName, ...shown, args: built.args, command: built.command, facts: config.facts ?? [] }, null, 2));
+	console.log(JSON.stringify({ role: roleName, ...shown, args: built.args, command: built.command, status: built.status, facts: config.facts ?? [] }, null, 2));
 	process.exit(0);
 }
 
@@ -202,7 +202,7 @@ if (command === "list") {
 	const listed = distinct.map((c) => {
 		const built = commandFor(c);
 		if (built.error) return { agent: c.agent, model: c.model, error: built.error };
-		return { agent: c.agent, model: c.model, args: built.args, command: built.command };
+		return { agent: c.agent, model: c.model, args: built.args, command: built.command, status: built.status };
 	});
 	const failedCandidate = listed.find((c) => c.error);
 	if (failedCandidate) {
@@ -260,7 +260,7 @@ const checkCandidate = (roleLabel, candidate, suffix = "", silentOk = false) => 
 for (const role of roles) {
 	const b = bound(role.name);
 	if (!b) {
-		say(role.name + ": UNBOUND, required", true);
+		say(role.name + ": UNBOUND, " + (role.required ? "required" : "falls back to " + role.fallback + ", which is unbound"), true);
 		continue;
 	}
 	if (b.error) {
@@ -275,6 +275,16 @@ for (const role of roles) {
 	for (const candidate of b.candidates ?? []) {
 		if (candidate.agent === b.agent && candidate.model === b.model) continue;
 		checkCandidate(role.name, candidate, " (skipped candidate)", true);
+	}
+}
+// Herdr knows a turn ended only from the agent's own status reports, so name the bound agents that may not send any.
+const statusNoted = new Set();
+for (const role of roles) {
+	for (const candidate of bound(role.name)?.candidates ?? []) {
+		const agent = resolve(candidate.agent);
+		if (agent.error || agent.status === "yes" || statusNoted.has(agent.canonical)) continue;
+		statusNoted.add(agent.canonical);
+		say(`${candidate.agent}: ${agent.status === "no" ? "reports no" : "may not report"} status to Herdr; waits use the done file`);
 	}
 }
 if (orchestrator) {
@@ -293,9 +303,10 @@ const version = (bin) => {
 	return run.status === 0 ? run.stdout.trim().split("\n")[0] : null;
 };
 const hcVersion = onPath("hc") ? version("hc") : null;
-const appVersion = onPath("herdr-app") ? version("herdr-app") : null;
+// herdr-app documents no --version flag, so only its presence on PATH is required.
+const appVersion = onPath("herdr-app") ? version("herdr-app") ?? "herdr-app" : null;
 if (!hcVersion) say("herdr: hc is not on PATH or did not report a version", true);
-else if (!appVersion) say("herdr: herdr-app is not on PATH or did not report a version", true);
+else if (!appVersion) say("herdr: herdr-app is not on PATH", true);
 else say(`herdr: ${hcVersion}, ${appVersion}`);
 if (!failed) console.log("bindings: " + bindingFingerprint());
 for (const fact of config.facts ?? []) console.log("fact: " + fact);

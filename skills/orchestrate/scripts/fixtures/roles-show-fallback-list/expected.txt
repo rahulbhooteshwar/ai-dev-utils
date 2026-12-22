@@ -13,5 +13,6 @@ exit 0
     "--model",
     "gemini-4-neon-high"
   ],
+  "status": "no",
   "facts": []
 }
