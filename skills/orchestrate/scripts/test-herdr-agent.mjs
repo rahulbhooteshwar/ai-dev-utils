@@ -75,13 +75,38 @@ const check = (name, fn) => {
 
 check("status agent: waits for idle, sends only while idle, sees the turn start", () => {
 	setup({ status: "idle", reported: true, turn: 0 }, "> ");
-	const r = launch(["--status", "yes"], { SEND_STATUS: "working" });
+	const r = launch(["--status", "yes"], { SEND_STATUS: "working", SHELL: "/bin/zsh" });
 	assert.equal(r.status, 0, r.stdout + r.stderr);
 	const j = JSON.parse(r.stdout);
 	assert.deepEqual([j.pane, j.terminal, j.ready, j.promptSent, j.started], ["p1", "t1", "status", true, true]);
 	const open = calls().find((c) => c.args.includes("terminal.open"));
-	assert(open.args.includes(JSON.stringify(["fake-agent", "--model", "test"])));
+	assert(open.args.includes(JSON.stringify(["/bin/zsh", "-i", "-c", 'exec "$@"', "herdr-agent", "fake-agent", "--model", "test"])));
 	assert.deepEqual(sends()[0].args.slice(-2), ["--if", "idle"]);
+});
+
+check("--no-shell launches the argv as given", () => {
+	setup({ status: "idle", reported: true }, "> ");
+	const r = launch(["--no-shell"], { SEND_STATUS: "working", SHELL: "/bin/zsh" });
+	assert.equal(r.status, 0, r.stdout + r.stderr);
+	const open = calls().find((c) => c.args.includes("terminal.open"));
+	assert(open.args.includes(JSON.stringify(["fake-agent", "--model", "test"])));
+});
+
+check("fish runs the agent with $argv", () => {
+	setup({ status: "idle", reported: true }, "> ");
+	launch([], { SEND_STATUS: "working", SHELL: "/usr/local/bin/fish" });
+	const open = calls().find((c) => c.args.includes("terminal.open"));
+	assert(open.args.includes(JSON.stringify(["/usr/local/bin/fish", "-i", "-c", "exec $argv", "fake-agent", "--model", "test"])));
+});
+
+check("the shell wrapper passes the agent its environment and arguments", () => {
+	const home = fs.mkdtempSync(path.join(tmp, "home-"));
+	fs.writeFileSync(path.join(home, ".bashrc"), "export FAKE_KEY=from-rc\n");
+	const out = spawnSync("bash", ["-i", "-c", 'exec "$@"', "herdr-agent", "sh", "-c", 'echo "${FAKE_KEY:-missing} $1"', "x", "two words"], {
+		encoding: "utf8",
+		env: { HOME: home, PATH: process.env.PATH },
+	});
+	assert.equal(out.stdout.trim(), "from-rc two words");
 });
 
 check("--pane focuses before opening", () => {

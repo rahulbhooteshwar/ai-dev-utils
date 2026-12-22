@@ -86,11 +86,13 @@ node scripts/herdr-agent.mjs read --terminal <terminal id> --lines 200
 node scripts/herdr-agent.mjs close --terminal <terminal id> --pane <pane id>
 ```
 
-Herdr knows an agent's turn ended only from the agent's own status reports; `show` prints `status` (`yes`, `no` or
+`launch` starts the agent through the user's interactive `$SHELL`, so it gets the same environment (API keys
+from `~/.zshrc`, for example) as a tab opened by hand; Herdr alone would give it only the login-shell exports.
+Pass `--no-shell` only when the user asks. Herdr knows an agent's turn ended only from the agent's own status reports; `show` prints `status` (`yes`, `no` or
 `unknown`) for each adapter. `wait` uses `hc wait` for an agent that reports status and otherwise waits for the
 done file, which every prompt asks the agent to write.
 
-Without the helper, `herdr-app do terminal.open --folder <worktree> --place right --name <attempt> --argv
+Without the helper (and without its shell wrapper, so keys set in `~/.zshrc` are missing), `herdr-app do terminal.open --folder <worktree> --place right --name <attempt> --argv
 '<command as JSON>'` opens the pane and returns `{pane, terminal}`; `hc label`, `send`, `wait`, `get`, `read` and
 `kill` drive the terminal, and `herdr-app do pane.close` closes the pane. Use them directly only for explicit
 layout control (`herdr-app do pane.split`, `pane.resize`).

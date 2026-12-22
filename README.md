@@ -105,6 +105,11 @@ switches an install over. Use `cursor` while your plan is still on `cursor-agent
 never guesses from the screen. The helper uses `hc wait` for agents that report status, and for the rest waits for
 a done file that every prompt asks the agent to write. Before sending a prompt it waits until the agent is ready
 (its first status report, or a screen that stops changing), and it refuses to send into a trust or sign-in dialog.
+**Environment.** Herdr starts an explicit command with its core's environment, which holds only your login shell's
+exports (`~/.zprofile`), not what an interactive shell adds (`~/.zshrc`). So the helper launches every agent through
+your interactive `$SHELL` (`$SHELL -i -c 'exec "$@"' ...`), the same way a tab you open by hand gets API keys from
+`~/.zshrc`. Keys never appear on a command line.
+
 Status support comes from public write-ups dated December 2026, not vendor docs; override `status` in your config
 if yours behaves differently.
 

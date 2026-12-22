@@ -3,8 +3,9 @@
 // No dependencies.
 //
 //   herdr-agent.mjs launch --name <attempt> --cwd <dir> --prompt-file <file> [--status yes|no|unknown]
-//                          [--pane <pane-id>] [--ready-timeout <s>] -- <agent argv...>
-//     Opens a Herdr terminal and labels it with the attempt. Waits until the agent is ready: its first status
+//                          [--pane <pane-id>] [--ready-timeout <s>] [--no-shell] -- <agent argv...>
+//     Opens a Herdr terminal running the agent through your interactive $SHELL, so it sees the same environment
+//     (API keys from ~/.zshrc, for example) as a tab you open by hand, and labels it with the attempt. Waits until the agent is ready: its first status
 //     report (OSC 7501), or, for an agent that doesn't report status, a screen that stops changing. Stops without
 //     sending when the agent is blocked, exits, or shows a trust or sign-in dialog. Then sends the prompt and
 //     checks that the turn started. Prints JSON {attempt, pane, terminal, ready, promptSent, started}; exits 1
@@ -114,7 +115,15 @@ if (command === "launch") {
 		const focused = run("herdr-app", ["do", "pane.focus", "--pane", pane]);
 		if (focused.status !== 0) fail(`herdr-app do pane.focus --pane ${pane} failed: ${(focused.stderr || focused.stdout).trim()}`);
 	}
-	const openArgs = ["do", "terminal.open", "--folder", cwd, "--place", "right", "--name", name, "--argv", JSON.stringify(agentArgv)];
+	// Herdr runs an explicit argv with the core's environment, which holds only login-shell exports (.zprofile),
+	// not what an interactive shell adds (.zshrc, .bashrc), such as API keys. A tab opened by hand runs the
+	// interactive shell, so start the agent through it too: `$SHELL -i -c 'exec "$@"'` puts the agent in the
+	// shell's place with that environment. --no-shell launches the argv as given.
+	const shell = process.env.SHELL;
+	const viaShell = !own.includes("--no-shell") && process.platform !== "win32" && shell;
+	const fish = viaShell && /(^|\/)fish$/.test(shell);
+	const launchArgv = viaShell ? [shell, "-i", "-c", fish ? "exec $argv" : 'exec "$@"', ...(fish ? [] : ["herdr-agent"]), ...agentArgv] : agentArgv;
+	const openArgs = ["do", "terminal.open", "--folder", cwd, "--place", "right", "--name", name, "--argv", JSON.stringify(launchArgv)];
 	const opened = jsonResult("herdr-app", openArgs);
 	if (!opened.terminal || !opened.pane) fail(`launch: terminal.open returned no terminal/pane: ${JSON.stringify(opened)}`);
 	const terminal = opened.terminal;
