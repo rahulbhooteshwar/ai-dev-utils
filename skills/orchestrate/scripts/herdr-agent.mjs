@@ -3,9 +3,11 @@
 // No dependencies.
 //
 //   herdr-agent.mjs launch --name <attempt> --cwd <dir> --prompt-file <file> [--status yes|no|unknown]
-//                          [--pane <pane-id>] [--ready-timeout <s>] [--no-shell] -- <agent argv...>
+//                          [--title <pane title>] [--pane <pane-id>] [--ready-timeout <s>] [--no-shell]
+//                          -- <agent argv...>
 //     Opens a Herdr terminal running the agent through your interactive $SHELL, so it sees the same environment
-//     (API keys from ~/.zshrc, for example) as a tab you open by hand, and labels it with the attempt. Waits until the agent is ready: its first status
+//     (API keys from ~/.zshrc, for example) as a tab you open by hand, labels it with the attempt, and names the pane
+//     --title (default: the attempt name). Waits until the agent is ready: its first status
 //     report (OSC 7501), or, for an agent that doesn't report status, a screen that stops changing. Stops without
 //     sending when the agent is blocked, exits, or shows a trust or sign-in dialog. Then sends the prompt and
 //     checks that the turn started. Prints JSON {attempt, pane, terminal, ready, promptSent, started}; exits 1
@@ -137,7 +139,10 @@ if (command === "launch") {
 	if (!opened.terminal || !opened.pane) fail(`launch: terminal.open returned no terminal/pane: ${JSON.stringify(opened)}`);
 	const terminal = opened.terminal;
 	jsonResult("hc", ["label", terminal, `attempt=${name}`]);
-	const result = { attempt: name, pane: opened.pane, terminal, argv: launchArgv, ready: null, promptSent: false, started: false };
+	// Name the pane for its purpose, such as "implementer: phase 1". Best effort: a pane keeps working unnamed.
+	const title = value("--title") ?? name;
+	const renamed = run("herdr-app", ["do", "pane.rename", "--pane", opened.pane, "--name", title]);
+	const result = { attempt: name, pane: opened.pane, terminal, title: renamed.status === 0 ? title : null, argv: launchArgv, ready: null, promptSent: false, started: false };
 	const stop = (reason, text) => {
 		console.log(JSON.stringify({ ...result, error: reason, screen: lastLines(text ?? screen(terminal)) }, null, 2));
 		process.exit(1);

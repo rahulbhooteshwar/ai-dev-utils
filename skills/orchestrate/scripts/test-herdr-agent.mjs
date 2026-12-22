@@ -29,6 +29,7 @@ mkFake("herdr-app", `
 if (a.includes("pane.focus")) { console.log("{}"); process.exit(0); }
 if (a.includes("terminal.open")) { console.log(JSON.stringify({ pane: "p1", terminal: "t1" })); process.exit(0); }
 if (a.includes("pane.close")) { console.log(JSON.stringify({ ok: true })); process.exit(0); }
+if (a.includes("pane.rename")) { if (process.env.FAIL_RENAME) process.exit(1); console.log("{}"); process.exit(0); }
 console.error("unknown herdr-app"); process.exit(1);
 `);
 mkFake("hc", `
@@ -82,6 +83,19 @@ check("status agent: waits for idle, sends only while idle, sees the turn start"
 	const open = calls().find((c) => c.args.includes("terminal.open"));
 	assert(open.args.includes(JSON.stringify(["/bin/zsh", "-i", "-c", 'exec "$@"', "herdr-agent", "fake-agent", "--model", "test"])));
 	assert.deepEqual(sends()[0].args.slice(-2), ["--if", "idle"]);
+});
+
+check("names the pane for its purpose", () => {
+	setup({ status: "idle", reported: true }, "> ");
+	let r = launch(["--title", "implementer: phase 1"], { SEND_STATUS: "working" });
+	assert.equal(r.status, 0, r.stdout + r.stderr);
+	const rename = calls().find((c) => c.args.includes("pane.rename"));
+	assert.deepEqual(rename.args, ["do", "pane.rename", "--pane", "p1", "--name", "implementer: phase 1"]);
+	assert.equal(JSON.parse(r.stdout).title, "implementer: phase 1");
+	setup({ status: "idle", reported: true }, "> ");
+	r = launch([], { SEND_STATUS: "working", FAIL_RENAME: "1" });
+	assert.equal(r.status, 0, "a failed rename must not fail the launch");
+	assert.equal(JSON.parse(r.stdout).title, null);
 });
 
 check("--no-shell launches the argv as given", () => {

@@ -75,8 +75,8 @@ in the attempt's report folder, outside every worktree.
 
 ```bash
 # Launch: waits until the agent is ready, sends the prompt, checks the turn started; prints JSON
-node scripts/herdr-agent.mjs launch --name <attempt> --cwd <worktree> --prompt-file <prompt file> \
-  --status <status from show> -- <each item of command, as its own word>
+node scripts/herdr-agent.mjs launch --name <attempt> --title "<role>: <what>" --cwd <worktree> \
+  --prompt-file <prompt file> --status <status from show> -- <each item of command, as its own word>
 # Wait for the turn to end (default timeout 7200s)
 node scripts/herdr-agent.mjs wait --terminal <terminal id> --done-file <report folder>/<attempt>.done --timeout 7200
 # Inspect
@@ -88,7 +88,8 @@ node scripts/herdr-agent.mjs close --terminal <terminal id> --pane <pane id>
 
 `launch` starts the agent through the user's interactive `$SHELL`, so it gets the same environment (API keys
 from `~/.zshrc`, for example) as a tab opened by hand; Herdr alone would give it only the login-shell exports.
-Pass `--no-shell` only when the user asks. Always start an executor with `herdr-agent.mjs launch`, never with
+Pass `--no-shell` only when the user asks. `--title` names the pane for its purpose, such as
+`implementer: phase 1`, `reviewer: design.md` or `verifier: phase 2`. Always start an executor with `herdr-agent.mjs launch`, never with
 `herdr-app do terminal.open`, `pane.split` or `hc run` directly, and check that the `argv` it prints starts with the
 shell. Herdr knows an agent's turn ended only from the agent's own status reports; `show` prints `status` (`yes`, `no` or
 `unknown`) for each adapter. `wait` uses `hc wait` for an agent that reports status and otherwise waits for the
