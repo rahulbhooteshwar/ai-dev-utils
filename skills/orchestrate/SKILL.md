@@ -88,14 +88,14 @@ node scripts/herdr-agent.mjs close --terminal <terminal id> --pane <pane id>
 
 `launch` starts the agent through the user's interactive `$SHELL`, so it gets the same environment (API keys
 from `~/.zshrc`, for example) as a tab opened by hand; Herdr alone would give it only the login-shell exports.
-Pass `--no-shell` only when the user asks. Herdr knows an agent's turn ended only from the agent's own status reports; `show` prints `status` (`yes`, `no` or
+Pass `--no-shell` only when the user asks. Always start an executor with `herdr-agent.mjs launch`, never with
+`herdr-app do terminal.open`, `pane.split` or `hc run` directly, and check that the `argv` it prints starts with the
+shell. Herdr knows an agent's turn ended only from the agent's own status reports; `show` prints `status` (`yes`, `no` or
 `unknown`) for each adapter. `wait` uses `hc wait` for an agent that reports status and otherwise waits for the
 done file, which every prompt asks the agent to write.
 
-Without the helper (and without its shell wrapper, so keys set in `~/.zshrc` are missing), `herdr-app do terminal.open --folder <worktree> --place right --name <attempt> --argv
-'<command as JSON>'` opens the pane and returns `{pane, terminal}`; `hc label`, `send`, `wait`, `get`, `read` and
-`kill` drive the terminal, and `herdr-app do pane.close` closes the pane. Use them directly only for explicit
-layout control (`herdr-app do pane.split`, `pane.resize`).
+Use `herdr-app do pane.split`, `pane.resize` and `hc` directly only for layout control and inspection, never to
+start an executor: they skip the shell wrapper, so keys set in `~/.zshrc` are missing.
 
 - Write each item of `command` out as its own word, such as `pi --model <model> --thinking high`. Never put them
   in one shell variable: zsh passes it as a single argument, and the agent fails to start.

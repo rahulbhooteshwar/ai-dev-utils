@@ -92,6 +92,16 @@ check("--no-shell launches the argv as given", () => {
 	assert(open.args.includes(JSON.stringify(["fake-agent", "--model", "test"])));
 });
 
+check("without SHELL, the login shell from the user database is used", () => {
+	setup({ status: "idle", reported: true }, "> ");
+	const r = launch([], { SEND_STATUS: "working", SHELL: "" });
+	assert.equal(r.status, 0, r.stdout + r.stderr);
+	const shell = os.userInfo().shell;
+	const j = JSON.parse(r.stdout);
+	if (shell) assert.deepEqual(j.argv.slice(0, 3), [shell, "-i", "-c"]);
+	else assert.deepEqual(j.argv, ["fake-agent", "--model", "test"]);
+});
+
 check("fish runs the agent with $argv", () => {
 	setup({ status: "idle", reported: true }, "> ");
 	launch([], { SEND_STATUS: "working", SHELL: "/usr/local/bin/fish" });

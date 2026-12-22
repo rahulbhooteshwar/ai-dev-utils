@@ -21,6 +21,7 @@
 //     Closes the pane this run created, or kills the terminal when the pane is already gone.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 
 const args = process.argv.slice(2);
 const command = args.shift();
@@ -119,7 +120,15 @@ if (command === "launch") {
 	// not what an interactive shell adds (.zshrc, .bashrc), such as API keys. A tab opened by hand runs the
 	// interactive shell, so start the agent through it too: `$SHELL -i -c 'exec "$@"'` puts the agent in the
 	// shell's place with that environment. --no-shell launches the argv as given.
-	const shell = process.env.SHELL;
+	// Agents' command tools often drop SHELL, so fall back to the account's login shell from the user database.
+	let shell = process.env.SHELL;
+	if (!shell) {
+		try {
+			shell = os.userInfo().shell || null;
+		} catch {
+			shell = null;
+		}
+	}
 	const viaShell = !own.includes("--no-shell") && process.platform !== "win32" && shell;
 	const fish = viaShell && /(^|\/)fish$/.test(shell);
 	const launchArgv = viaShell ? [shell, "-i", "-c", fish ? "exec $argv" : 'exec "$@"', ...(fish ? [] : ["herdr-agent"]), ...agentArgv] : agentArgv;
@@ -128,7 +137,7 @@ if (command === "launch") {
 	if (!opened.terminal || !opened.pane) fail(`launch: terminal.open returned no terminal/pane: ${JSON.stringify(opened)}`);
 	const terminal = opened.terminal;
 	jsonResult("hc", ["label", terminal, `attempt=${name}`]);
-	const result = { attempt: name, pane: opened.pane, terminal, ready: null, promptSent: false, started: false };
+	const result = { attempt: name, pane: opened.pane, terminal, argv: launchArgv, ready: null, promptSent: false, started: false };
 	const stop = (reason, text) => {
 		console.log(JSON.stringify({ ...result, error: reason, screen: lastLines(text ?? screen(terminal)) }, null, 2));
 		process.exit(1);
